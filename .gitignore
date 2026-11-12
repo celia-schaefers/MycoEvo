@@ -1,0 +1,32 @@
+# Data and large artifacts — keep out of git, regenerate from scripts
+data/raw/*
+data/interim/*
+!data/**/.gitkeep
+results/*
+!results/.gitkeep
+logs/
+*.log
+slurm-*.out
+
+# Model weights and caches
+models/
+*.pt
+*.safetensors
+.cache/
+hf_cache/
+
+# Structures
+*.pdb
+*.cif
+!data/reference/**/*.pdb
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+*.egg-info/
+
+# Editor / OS
+.DS_Store
+*.swp

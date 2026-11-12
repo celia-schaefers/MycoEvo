@@ -1,0 +1,64 @@
+gene	locus_tag	product	note	start	end	strand	length_bp	length_aa
+1	BPs1_1	hypothetical protein		43	387	+	345	114
+2	BPs1_2	hypothetical protein	Terminase	455	1891	+	1437	478
+3	BPs1_3	portal protein		1888	3402	+	1515	504
+4	BPs1_4	hypothetical protein	Ala-rich in TM4 gp6	3403	6192	+	2790	929
+5	BPs1_5	hypothetical protein		6189	6395	+	207	68
+6	BPs1_6	hypothetical protein		6514	7056	+	543	180
+7	BPs1_7	capsid protein		7103	8038	+	936	311
+8	BPs1_8	hypothetical protein		8075	8302	+	228	75
+9	BPs1_9	hypothetical protein		8314	8811	+	498	165
+10	BPs1_10	hypothetical protein		8811	9167	+	357	118
+11	BPs1_11	hypothetical protein		9154	9417	+	264	87
+12	BPs1_12	hypothetical protein		9414	9857	+	444	147
+13	BPs1_13	major tail subunit		9854	10468	+	615	204
+15	BPs1_15	potential virion protein	expressed via programmed translational frameshift	10569	11464	+	896	298
+14	BPs1_14	potenial virion protein		10569	11078	+	510	169
+16	BPs1_16	tape measure protein	Tape Measure Protein	11464	15477	+	4014	1337
+17	BPs1_17	minor tail protein		15477	16649	+	1173	390
+18	BPs1_18	minor tail protein		16649	18403	+	1755	584
+19	BPs1_19	hypothetical protein		18403	18864	+	462	153
+20	BPs1_20	minor tail protein		18861	19997	+	1137	378
+21	BPs1_21	hypothetical protein		20008	20442	+	435	144
+22	BPs1_22	hypothetical protein		20442	22835	+	2394	797
+23	BPs1_23	hypothetical protein		22850	23170	+	321	106
+24	BPs1_24	hypothetical protein		23173	23355	+	183	60
+25	BPs1_25	hypothetical protein		23355	23630	+	276	91
+26	BPs1_26	hypothetical protein		23630	23824	+	195	64
+27	BPs1_27	hypothetical protein	Lysin A	23885	25201	+	1317	438
+28	BPs1_28	hypothetical protein	Lysin B	25201	26409	+	1209	402
+29	BPs1_29	hypothetical protein		26435	26785	+	351	116
+30	BPs1_30	hypothetical protein		26790	27110	+	321	106
+31	BPs1_31	hypothetical protein		27107	27724	+	618	205
+32	BPs1_32	integrase		27721	28917	-	1197	398
+33	BPs1_33	putative repressor		28914	29324	-	411	136
+34	BPs1_34	hypothetical protein		29498	29755	+	258	85
+35	BPs1_35	hypothetical protein		29752	30150	+	399	132
+36	BPs1_36	hypothetical protein		30150	30749	+	600	199
+37	BPs1_37	hypothetical protein		30749	30931	+	183	60
+38	BPs1_38	hypothetical protein		30928	31278	+	351	116
+39	BPs1_39	hypothetical protein		31275	31424	+	150	49
+40	BPs1_40	hypothetical protein		31424	31774	+	351	116
+41	BPs1_41	hypothetical protein		31758	31910	+	153	50
+42	BPs1_42	RecE		31907	32992	+	1086	361
+43	BPs1_43	RecT-like protein		33010	34398	+	1389	462
+44	BPs1_44	hypothetical protein		34401	34949	+	549	182
+45	BPs1_45	hypothetical protein		34946	35164	+	219	72
+46	BPs1_46	hypothetical protein		35128	35520	+	393	130
+47	BPs1_47	hypothetical protein		35517	35906	+	390	129
+48	BPs1_48	hypothetical protein		35894	36139	+	246	81
+49	BPs1_49	hypothetical protein		36136	36480	+	345	114
+50	BPs1_50	hypothetical protein		36477	36917	+	441	146
+51	BPs1_51	RuvC		36914	37504	+	591	196
+52	BPs1_52	hypothetical protein		37506	38051	+	546	181
+53	BPs1_53	hypothetical protein		38048	38206	+	159	52
+54	BPs1_54	hypothetical protein		38203	38631	+	429	142
+55	BPs1_55	hypothetical protein		38688	38972	+	285	94
+56	BPs1_56	hypothetical protein		38975	39766	+	792	263
+57	BPs1_57	hypothetical protein		39766	39891	+	126	41
+58	BPs1_58	hypothetical protein		39937	40308	+	372	123
+59	BPs1_59	hypothetical protein		40295	40393	+	99	32
+60	BPs1_60	hypothetical protein		40437	40760	+	324	107
+61	BPs1_61	hypothetical protein		40859	41101	+	243	80
+62	BPs1_62	hypothetical protein		41125	41451	+	327	108
+63	BPs1_63	hypothetical protein	HNHc	41545	41766	+	222	73

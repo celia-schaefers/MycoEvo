@@ -1,0 +1,48 @@
+# GPU / deep-learning environment — model likelihood scoring, generation,
+# and ESMFold structure prediction. Runs on the `hima` partition.
+#
+# Build with: sbatch slurm/00_build_envs.sbatch   (never on the login node)
+#
+# HARDWARE NOTES — see PROJECT.md §3 before changing pins:
+#   * Target GPU is hi07, Tesla V100-PCIE-16GB (sm_70). hi04/hi05 are P100
+#     (sm_60), which modern PyTorch wheels support only marginally.
+#   * bf16 requires sm_80+. Everything here must run in fp16 or fp32.
+#   * PyTorch is pinned to a cu121 build that still ships sm_60/sm_70 kernels.
+#     Newer CUDA builds have dropped older architectures — verify with
+#     `torch.cuda.get_arch_list()` after building.
+#   * Evo 2's reference stack (Vortex/Savanna) needs Transformer Engine FP8,
+#     i.e. compute capability 8.9+. It is deliberately NOT pinned here because
+#     it will not run on this hardware. Add it only once Ampere+ access exists.
+name: mycoevo-dl
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+
+  - pandas
+  - numpy
+  - pyarrow
+  - pyyaml
+  - tqdm
+  - matplotlib
+
+  - pip:
+      # cu121 wheels — last line that reliably includes sm_60 and sm_70.
+      - --extra-index-url https://download.pytorch.org/whl/cu121
+      - torch==2.4.1
+      - transformers==4.44.2
+      - accelerate==0.34.2
+      - peft==0.13.0           # LoRA — full fine-tuning is out of reach here
+      - datasets==2.21.0
+      - safetensors
+
+      # ESMFold via transformers (EsmForProteinFolding). This path avoids the
+      # openfold dependency that makes `fair-esm[esmfold]` painful to build,
+      # and it fits 16 GB in fp16 with chunk_size set.
+      - fair-esm==2.0.0
+
+      # Fallback DNA LMs that fit comfortably on a V100 if Evo stays
+      # unavailable (PROJECT.md §3, option 3). Installed from HF hub at
+      # runtime; listed here so the intent is recorded.
+      # - HyenaDNA, Nucleotide Transformer, GPN  (hub-loaded, no pin needed)

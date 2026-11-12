@@ -1,0 +1,148 @@
+# Known BPs gp22 mutations from literature.
+#
+# Three input modes (checked in this order):
+#   1. Full sequence: `fasta_path` to a FASTA with the full mutant CDS.
+#   2. Nucleotide mutations: `mutations` as {pos, ref, alt} (1-indexed nt
+#      positions relative to the gp22 CDS start).
+#   3. Amino acid mutations: `aa_mutations` as {pos, ref, alt}.
+#      prepare_controls.py looks up the WT codon and picks the minimum
+#      nucleotide change to reach the target amino acid.
+#
+# Fields:
+#   id            unique short label (used as FASTA header)
+#   source        citation / DOI
+#   phenotype     functional | nonfunctional | neutral | unknown
+#   host_change   description of host-range effect (if any)
+#   mutations     list of {pos, ref, alt} at nucleotide level
+#   aa_mutations  list of {pos, ref, alt} at amino acid level
+#   fasta_path    path to a FASTA file with the full mutant CDS (optional)
+#   notes         freeform
+#
+# BPs gp22 coordinates: 20442–22835 (rightward strand, 2394 bp, 82.1 kDa)
+# per Sampson et al. 2009, Table 1. Annotated as "minor tail protein";
+# later characterized as the predicted tail spike by Guerrero-Bustamante
+# et al. 2024.
+
+mutants:
+
+  # ====================================================================
+  #  Source 1: Guerrero-Bustamante et al. 2024, Nat Microbiol
+  #  "Therapeutically useful mycobacteriophages BPs and Muddy require
+  #   trehalose polyphleates"
+  #  doi:10.1038/s41564-023-01451-6  /  PMC10465359
+  #
+  #  All five phKSW isolates carry single gp22 substitutions that let
+  #  BPs infect TPP-deficient M. abscessus (and M. smegmatis) hosts.
+  #  BPs_REM1 carries two substitutions (L462R + G780R).
+  #  Parent for all: BPsdelta33HTH_HRM10.
+  #
+  #  Extended Data Table 2 (complete):
+  #    phKSW2  gp22 L462R   isolated on M.ab. GD01Tn BPs_HRM10_RM6
+  #    phKSW3  gp22 A306V   isolated on M.ab. GD01Tn BPs_HRM10_RM6
+  #    phKSW4  gp22 L462R   isolated on M.ab. GD01Tn BPs_HRM10_RM11 (prob. sib of phKSW2)
+  #    phKSW5  gp22 A604E   isolated on M.ab. GD01Tn BPs_HRM10_RM11
+  #    BPs_REM1 gp22 L462R;G780R  isolated on M.ab. GD180_RM2
+  #    phKSW1  gp22 A604E   isolated on M.smeg. deltaMSMEG_5439
+  # ====================================================================
+
+  - id: gp22_A306V
+    source: "Guerrero-Bustamante et al. 2024, Nat Microbiol, doi:10.1038/s41564-023-01451-6"
+    phenotype: functional
+    host_change: "gains M. tuberculosis infection; gains TPP-independent infection of M. abscessus and M. smegmatis"
+    aa_mutations:
+      - { pos: 306, ref: A, alt: V }
+    notes: >
+      Phage isolate phKSW3. Previously reported to broaden host range to
+      M. tuberculosis (Sampson et al. 2009). Single substitution in gp22.
+
+  - id: gp22_L462R
+    source: "Guerrero-Bustamante et al. 2024, Nat Microbiol, doi:10.1038/s41564-023-01451-6"
+    phenotype: functional
+    host_change: "gains TPP-independent infection of M. abscessus GD01 fadD23::Tn, pE::Tn, and M. smegmatis TPP mutants"
+    aa_mutations:
+      - { pos: 462, ref: L, alt: R }
+    notes: >
+      Found in phKSW4 and phKSW2 (independently isolated). Also present in
+      BPs_REM1 (with additional G780R). Single substitution sufficient for
+      TPP-independent infection.
+
+  - id: gp22_A604E
+    source: "Guerrero-Bustamante et al. 2024, Nat Microbiol, doi:10.1038/s41564-023-01451-6"
+    phenotype: functional
+    host_change: "gains M. tuberculosis infection; gains TPP-independent infection; faster adsorption to M. smegmatis"
+    aa_mutations:
+      - { pos: 604, ref: A, alt: E }
+    notes: >
+      Found independently in phKSW5 (isolated on M. abscessus GD01Tn
+      BPs_HRM10_RM11) and phKSW1 (isolated on M. smegmatis deltaMSMEG_5439).
+      Also present in BPsdelta33HTH_HRMGD03, which infects some M. abscessus
+      strains. Previously reported to enable efficient M. tuberculosis
+      infection. Faster adsorption rate observed. The convergent isolation
+      on two different hosts makes this the strongest single-mutation
+      candidate in the dataset.
+
+  - id: gp22_L462R_G780R
+    source: "Guerrero-Bustamante et al. 2024, Nat Microbiol, doi:10.1038/s41564-023-01451-6"
+    phenotype: functional
+    host_change: "TPP-independent; clearer plaques than L462R alone on TPP mutants"
+    aa_mutations:
+      - { pos: 462, ref: L, alt: R }
+      - { pos: 780, ref: G, alt: R }
+    notes: >
+      Double mutant BPs_REM1. G780R provides additive effect — clearer
+      plaques on TPP-deficient hosts than L462R alone (phKSW4). Shows that
+      gp22 modifications can be combinatorial.
+
+  # ====================================================================
+  #  Source 2: Dedrick et al. 2019, Nat Med
+  #  "Engineered bacteriophages for treatment of a patient with a
+  #   disseminated drug-resistant Mycobacterium abscessus"
+  #  doi:10.1038/s41591-019-0437-z
+  #
+  #  These are gp3 (portal protein) mutations, NOT gp22. Included here
+  #  as controls because they expand host range by a different mechanism
+  #  (portal, not tail spike). gp22 should be UNCHANGED in these phages,
+  #  so they serve as negative controls for gp22-specific scoring —
+  #  their gp22 sequence is WT.
+  # ====================================================================
+
+  - id: gp3_R66W_gp22wt
+    source: "Dedrick et al. 2019, Nat Med, doi:10.1038/s41591-019-0437-z"
+    phenotype: neutral
+    host_change: "gp3 R66W expands to M. abscessus GD01 — but gp22 is unchanged"
+    aa_mutations: []
+    notes: >
+      BPsdelta33HTH_HRM1. The host range expansion is via gp3 (portal),
+      not gp22. gp22 is wild-type in this phage. Use as a NEUTRAL control
+      for gp22 scoring — should score identically to WT at the gp22 locus.
+      N.B. This entry produces a WT-identical gp22 sequence, which is
+      intentional: it tests that the scoring pipeline correctly identifies
+      an unchanged tail spike as WT-like even when the phage has a
+      different host range.
+
+  - id: gp3_N270D_gp22wt
+    source: "Dedrick et al. 2019, Nat Med, doi:10.1038/s41591-019-0437-z"
+    phenotype: neutral
+    host_change: "gp3 N270D expands to M. abscessus GD01 — but gp22 is unchanged"
+    aa_mutations: []
+    notes: >
+      BPsdelta33HTH_HRM10. Same rationale as gp3_R66W_gp22wt above.
+      The parent phage for the phKSW escape mutants in the 2024 paper.
+
+  # ====================================================================
+  #  Source 3: Sampson et al. 2009, J Bacteriol
+  #  "Mycobacteriophages BPs, Angel, and Halo"
+  #  doi:10.1128/JB.01668-08  /  PMC2833263
+  #
+  #  This paper established the BPs genome annotation (gp22 at
+  #  20442–22835, 82.1 kDa minor tail protein, rightward strand) and
+  #  noted that host-range mutants to M. tuberculosis arise at ~10^-5
+  #  frequency, but did NOT characterize specific mutations. The A306V
+  #  and A604E mutations were identified later.
+  # ====================================================================
+  # (No additional mutant entries from this paper — it provides
+  #  coordinates and context, not specific substitutions.)
+
+  # Extended Data Table 2 now fully captured above (phKSW1 = A604E,
+  # same substitution as phKSW5, independently isolated on M. smegmatis
+  # deltaMSMEG_5439 instead of M. abscessus).

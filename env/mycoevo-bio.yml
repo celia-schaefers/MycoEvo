@@ -1,0 +1,44 @@
+# CPU bioinformatics environment — retrieval, annotation, dereplication,
+# phylogenetics, and filter-cascade tiers 1-2. Runs on the `batch` partition.
+#
+# Build with: sbatch slurm/00_build_envs.sbatch   (never on the login node)
+name: mycoevo-bio
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+
+  # Core
+  - biopython
+  - pandas
+  - numpy
+  - pyarrow          # parquet for candidate tables; cheap to shard
+  - pyyaml
+  - requests
+  - tqdm
+
+  # Sequence handling
+  - seqkit
+  - mmseqs2          # annotation hits (protein/short-nt clustering)
+  - hmmer
+  - blast
+  - prodigal         # ORF calling / reading-frame integrity
+
+  # Genome-level dereplication. MMseqs2 clusters by local alignment, which is
+  # the wrong tool for whole-genome ANI; skani is built for it and is what the
+  # corpus dereplication step uses. mash is kept as a cross-check.
+  - skani
+  - mash
+
+  # Alignment & phylogenetics
+  - mafft
+  - iqtree
+
+  # Structure comparison (CPU-only)
+  - foldseek
+
+  # Analysis / plotting
+  - matplotlib
+  - seaborn
+  - scikit-learn

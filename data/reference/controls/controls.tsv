@@ -1,0 +1,123 @@
+name	class	phenotype	n_mutations	length_bp	gc	source	host_change	notes
+WT_gp22	wild_type	functional	0	2394	0.6441	BPs reference		
+gp22_A306V	known_mutant	functional	1	2394	0.6437	Guerrero-Bustamante et al. 2024, Nat Microbiol, doi:10.1038/s41564-023-01451-6	gains M. tuberculosis infection; gains TPP-independent infection of M. abscessus and M. smegmatis	
+gp22_L462R	known_mutant	functional	1	2394	0.6445	Guerrero-Bustamante et al. 2024, Nat Microbiol, doi:10.1038/s41564-023-01451-6	gains TPP-independent infection of M. abscessus GD01 fadD23::Tn, pE::Tn, and M. smegmatis TPP mutants	
+gp22_A604E	known_mutant	functional	1	2394	0.6437	Guerrero-Bustamante et al. 2024, Nat Microbiol, doi:10.1038/s41564-023-01451-6	gains M. tuberculosis infection; gains TPP-independent infection; faster adsorption to M. smegmatis	
+gp22_L462R_G780R	known_mutant	functional	2	2394	0.6441	Guerrero-Bustamante et al. 2024, Nat Microbiol, doi:10.1038/s41564-023-01451-6	TPP-independent; clearer plaques than L462R alone on TPP mutants	
+gp3_R66W_gp22wt	known_mutant	neutral	0	2394	0.6441	Dedrick et al. 2019, Nat Med, doi:10.1038/s41591-019-0437-z	gp3 R66W expands to M. abscessus GD01 — but gp22 is unchanged	
+gp3_N270D_gp22wt	known_mutant	neutral	0	2394	0.6441	Dedrick et al. 2019, Nat Med, doi:10.1038/s41591-019-0437-z	gp3 N270D expands to M. abscessus GD01 — but gp22 is unchanged	
+random_d1_000	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_001	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_002	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_003	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_004	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_005	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_006	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_007	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_008	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_009	random_control	expected_nonfunctional	1	2394	0.6441	synthetic		matched edit distance d=1
+random_d1_010	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_011	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_012	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_013	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_014	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_015	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_016	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_017	random_control	expected_nonfunctional	1	2394	0.6441	synthetic		matched edit distance d=1
+random_d1_018	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_019	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_020	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_021	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_022	random_control	expected_nonfunctional	1	2394	0.6441	synthetic		matched edit distance d=1
+random_d1_023	random_control	expected_nonfunctional	1	2394	0.6441	synthetic		matched edit distance d=1
+random_d1_024	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_025	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_026	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_027	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_028	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_029	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_030	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_031	random_control	expected_nonfunctional	1	2394	0.6441	synthetic		matched edit distance d=1
+random_d1_032	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_033	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_034	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_035	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_036	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_037	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_038	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_039	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_040	random_control	expected_nonfunctional	1	2394	0.6441	synthetic		matched edit distance d=1
+random_d1_041	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_042	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_043	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_044	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_045	random_control	expected_nonfunctional	1	2394	0.6441	synthetic		matched edit distance d=1
+random_d1_046	random_control	expected_nonfunctional	1	2394	0.6437	synthetic		matched edit distance d=1
+random_d1_047	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_048	random_control	expected_nonfunctional	1	2394	0.6445	synthetic		matched edit distance d=1
+random_d1_049	random_control	expected_nonfunctional	1	2394	0.6441	synthetic		matched edit distance d=1
+random_d2_000	random_control	expected_nonfunctional	2	2394	0.6449	synthetic		matched edit distance d=2
+random_d2_001	random_control	expected_nonfunctional	2	2394	0.6437	synthetic		matched edit distance d=2
+random_d2_002	random_control	expected_nonfunctional	2	2394	0.6441	synthetic		matched edit distance d=2
+random_d2_003	random_control	expected_nonfunctional	2	2394	0.6449	synthetic		matched edit distance d=2
+random_d2_004	random_control	expected_nonfunctional	2	2394	0.6433	synthetic		matched edit distance d=2
+random_d2_005	random_control	expected_nonfunctional	2	2394	0.6449	synthetic		matched edit distance d=2
+random_d2_006	random_control	expected_nonfunctional	2	2394	0.6445	synthetic		matched edit distance d=2
+random_d2_007	random_control	expected_nonfunctional	2	2394	0.6437	synthetic		matched edit distance d=2
+random_d2_008	random_control	expected_nonfunctional	2	2394	0.6441	synthetic		matched edit distance d=2
+random_d2_009	random_control	expected_nonfunctional	2	2394	0.6445	synthetic		matched edit distance d=2
+random_d2_010	random_control	expected_nonfunctional	2	2394	0.6437	synthetic		matched edit distance d=2
+random_d2_011	random_control	expected_nonfunctional	2	2394	0.6437	synthetic		matched edit distance d=2
+random_d2_012	random_control	expected_nonfunctional	2	2394	0.6437	synthetic		matched edit distance d=2
+random_d2_013	random_control	expected_nonfunctional	2	2394	0.6441	synthetic		matched edit distance d=2
+random_d2_014	random_control	expected_nonfunctional	2	2394	0.6433	synthetic		matched edit distance d=2
+random_d2_015	random_control	expected_nonfunctional	2	2394	0.6433	synthetic		matched edit distance d=2
+random_d2_016	random_control	expected_nonfunctional	2	2394	0.6433	synthetic		matched edit distance d=2
+random_d2_017	random_control	expected_nonfunctional	2	2394	0.6437	synthetic		matched edit distance d=2
+random_d2_018	random_control	expected_nonfunctional	2	2394	0.6441	synthetic		matched edit distance d=2
+random_d2_019	random_control	expected_nonfunctional	2	2394	0.6437	synthetic		matched edit distance d=2
+random_d2_020	random_control	expected_nonfunctional	2	2394	0.6437	synthetic		matched edit distance d=2
+random_d2_021	random_control	expected_nonfunctional	2	2394	0.6433	synthetic		matched edit distance d=2
+random_d2_022	random_control	expected_nonfunctional	2	2394	0.6437	synthetic		matched edit distance d=2
+random_d2_023	random_control	expected_nonfunctional	2	2394	0.6437	synthetic		matched edit distance d=2
+random_d2_024	random_control	expected_nonfunctional	2	2394	0.6445	synthetic		matched edit distance d=2
+random_d2_025	random_control	expected_nonfunctional	2	2394	0.6445	synthetic		matched edit distance d=2
+random_d2_026	random_control	expected_nonfunctional	2	2394	0.6449	synthetic		matched edit distance d=2
+random_d2_027	random_control	expected_nonfunctional	2	2394	0.6433	synthetic		matched edit distance d=2
+random_d2_028	random_control	expected_nonfunctional	2	2394	0.6441	synthetic		matched edit distance d=2
+random_d2_029	random_control	expected_nonfunctional	2	2394	0.6433	synthetic		matched edit distance d=2
+random_d2_030	random_control	expected_nonfunctional	2	2394	0.6441	synthetic		matched edit distance d=2
+random_d2_031	random_control	expected_nonfunctional	2	2394	0.6445	synthetic		matched edit distance d=2
+random_d2_032	random_control	expected_nonfunctional	2	2394	0.6441	synthetic		matched edit distance d=2
+random_d2_033	random_control	expected_nonfunctional	2	2394	0.6441	synthetic		matched edit distance d=2
+random_d2_034	random_control	expected_nonfunctional	2	2394	0.6441	synthetic		matched edit distance d=2
+random_d2_035	random_control	expected_nonfunctional	2	2394	0.6445	synthetic		matched edit distance d=2
+random_d2_036	random_control	expected_nonfunctional	2	2394	0.6445	synthetic		matched edit distance d=2
+random_d2_037	random_control	expected_nonfunctional	2	2394	0.6445	synthetic		matched edit distance d=2
+random_d2_038	random_control	expected_nonfunctional	2	2394	0.6437	synthetic		matched edit distance d=2
+random_d2_039	random_control	expected_nonfunctional	2	2394	0.6433	synthetic		matched edit distance d=2
+random_d2_040	random_control	expected_nonfunctional	2	2394	0.6437	synthetic		matched edit distance d=2
+random_d2_041	random_control	expected_nonfunctional	2	2394	0.6445	synthetic		matched edit distance d=2
+random_d2_042	random_control	expected_nonfunctional	2	2394	0.6437	synthetic		matched edit distance d=2
+random_d2_043	random_control	expected_nonfunctional	2	2394	0.6441	synthetic		matched edit distance d=2
+random_d2_044	random_control	expected_nonfunctional	2	2394	0.6445	synthetic		matched edit distance d=2
+random_d2_045	random_control	expected_nonfunctional	2	2394	0.6433	synthetic		matched edit distance d=2
+random_d2_046	random_control	expected_nonfunctional	2	2394	0.6433	synthetic		matched edit distance d=2
+random_d2_047	random_control	expected_nonfunctional	2	2394	0.6445	synthetic		matched edit distance d=2
+random_d2_048	random_control	expected_nonfunctional	2	2394	0.6441	synthetic		matched edit distance d=2
+random_d2_049	random_control	expected_nonfunctional	2	2394	0.6441	synthetic		matched edit distance d=2
+truncation_25pct	synthetic_negative	nonfunctional	3	2394	0.6429	synthetic (premature stop)		must fail — premature stop
+truncation_50pct	synthetic_negative	nonfunctional	3	2394	0.6433	synthetic (premature stop)		must fail — premature stop
+truncation_75pct	synthetic_negative	nonfunctional	3	2394	0.6433	synthetic (premature stop)		must fail — premature stop
+synonymous_A306	synonymous_control	expected_functional	1	2394	0.6437	synthetic (codon swap at A306)		same protein, different codon
+synonymous_L462	synonymous_control	expected_functional	2	2394	0.6433	synthetic (codon swap at L462)		same protein, different codon
+synonymous_A604	synonymous_control	expected_functional	1	2394	0.6437	synthetic (codon swap at A604)		same protein, different codon
+synonymous_G780	synonymous_control	expected_functional	1	2394	0.6437	synthetic (codon swap at G780)		same protein, different codon
+conservative_A306G	conservative_control	unknown	1	2394	0.6441	synthetic (nonpolar, smaller)		same site, different chemistry
+conservative_A306I	conservative_control	unknown	3	2394	0.6429	synthetic (nonpolar, branched like V)		same site, different chemistry
+conservative_L462K	conservative_control	unknown	2	2394	0.6437	synthetic (positive charge like R)		same site, different chemistry
+conservative_L462H	conservative_control	unknown	2	2394	0.6437	synthetic (positive, aromatic)		same site, different chemistry
+conservative_A604D	conservative_control	unknown	2	2394	0.6433	synthetic (negative charge like E)		same site, different chemistry
+conservative_A604Q	conservative_control	unknown	2	2394	0.6437	synthetic (polar amide, similar size)		same site, different chemistry
+conservative_G780K	conservative_control	unknown	2	2394	0.6433	synthetic (positive charge like R)		same site, different chemistry
+conservative_G780Q	conservative_control	unknown	2	2394	0.6437	synthetic (polar, uncharged)		same site, different chemistry

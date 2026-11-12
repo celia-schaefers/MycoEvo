@@ -1,0 +1,113 @@
+# MycoEvo — single source of truth for project constants and filter thresholds.
+# Scripts read from here; do not hardcode thresholds. The thesis reports this
+# table directly, so keep provenance comments on every tuned value.
+
+template:
+  name: BPs
+  cluster: G1
+  host: Mycobacterium smegmatis
+  genome_length_bp: 41900          # 41.9 kbp
+  genome_gc_fraction: 0.666        # 66.6%
+  target_gene: gp22                # tail spike protein
+  reboot_confirmed: true           # Ko et al., PNAS 2025 (Hatfull lab)
+
+  # Coordinates from Sampson et al. 2009, J Bacteriol Table 1.
+  # Confirm against GenBank NC_010762 once fetch_reference.py runs.
+  gp22_start: 20442
+  gp22_end: 22835
+  gp22_length_bp: 2394              # 22835 - 20442 + 1
+  gp22_length_aa: 797               # (2394 / 3) - 1 stop codon
+  gp22_strand: "+"                   # rightward
+
+accessions:
+  # TBD — pin exact accessions once fetched, for reproducibility.
+  bps_genome: null
+  phagesdb_cluster: G1
+
+corpus:
+  source: https://phagesdb.org
+  derep_identity: 0.95             # MMseqs2 ANI for dereplication
+  split_by: cluster                # never random — SEA-PHAGES is highly redundant
+  holdout_template: true           # BPs itself must be held out
+
+# Filter cascade, ordered by cost. Each tier is a hard gate.
+filters:
+  tier1_sequence:
+    allowed_characters: ACGT       # ambiguity codes rejected
+    # Length window around WT gp22; set once gp22_length_bp is known.
+    length_min_bp: null
+    length_max_bp: null
+    length_tolerance_fraction: 0.10   # ±10% of WT unless overridden
+    # GC window. BPs is GC-rich at 66.6%; generated regions drifting low are
+    # a known failure mode for DNA LMs trained on mixed-GC corpora.
+    gc_min_fraction: 0.60
+    gc_max_fraction: 0.72
+    homopolymer_max_run: 8         # synthesis constraint; tighten if the
+                                   # synthesis vendor requires it
+  tier1_frame:
+    require_start_codon: true
+    require_single_orf: true
+    no_internal_stops: true
+    orf_min_coverage_fraction: 0.95   # ORF must span ~all of the region
+
+  tier2_annotation:
+    tool: mmseqs2
+    min_identity: 0.30
+    min_coverage: 0.50
+    require_tailspike_hit: true
+
+  tier3_likelihood:
+    # Threshold set empirically from the control arm, not a priori.
+    # Expect: WT high, known functional mutants high, random mutants low.
+    min_loglik_percentile: null
+
+  tier4_structure:
+    folder: esmfold               # AlphaFold dropped — cost without benefit here
+    precision: fp16               # V100/P100 cannot do bf16
+    chunk_size: 64                # required to fit 16 GB
+    min_plddt: 70                 # confident fold
+    foldseek_reference: wt_gp22
+    max_tmscore_to_wt: null       # want *some* divergence; set from controls
+
+# Control arm — gates the whole pipeline (PROJECT.md §4, Stage 4).
+controls:
+  wild_type: true                 # must pass every filter
+  known_functional_mutants: true  # must score well; set TBD in PROJECT.md §8
+  random_matched_mutants: true    # must score poorly
+  matched_edit_distance: true     # random set matched to functional set
+
+selection:
+  strategy: greedy_max_min        # joint diversity + viability, not post-hoc
+  distance_metric: amino_acid_identity
+  viability_score_floor: null     # set from control-arm separation
+  panel_size: 24                  # adjust to wet-lab synthesis budget
+  gene_count_consistency: true
+  fuzzy_boundary_matching: true
+
+# Cluster assignment per stage. SciClone clusters each run their own Slurm
+# controller but share /sciclone/data10, so nothing needs copying between them.
+# Full inventory and rationale in PROJECT.md §3.
+compute:
+  shard_size: 500                 # candidates per SLURM array task
+
+  fetch:                          # I/O-bound, single core, needs internet
+    cluster: bora
+    partition: batch
+  cascade:                        # tiers 1-2 + the APSC 424 scaling study
+    cluster: kuro                 # 47 nodes x 64 AMD EPYC 9334 cores, 384 GB
+    partition: null               # TBD -- confirm once access is granted
+    cores_per_node: 64
+  model:                          # generation + log-likelihood
+    cluster: gulf                 # gu03-gu06: 2x A40 48 GB (sm_86)
+    partition: null               # TBD -- confirm once access is granted
+    gpu: a40
+    vram_gb: 48
+    precision: bf16               # A40 is Ampere: bf16 yes, native FP8 no
+  structure:                      # ESMFold; fits 16 GB, so bora works today
+    cluster: bora
+    partition: hima
+    preferred_node: hi07          # V100 16 GB, the only non-P100 card there
+    precision: fp16               # V100 cannot do bf16
+
+  # Fallback if the Evo 2 bf16 path does not come together (PROJECT.md §3).
+  fallback_models: [hyenadna, nucleotide-transformer-500m, gpn]
