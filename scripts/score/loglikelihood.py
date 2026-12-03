@@ -53,10 +53,11 @@ def parse_fasta(path):
 class LikelihoodScorer:
     """Base class for model-specific scoring backends."""
 
-    def __init__(self, model_name, device="cuda", precision="bf16"):
+    def __init__(self, model_name, device="cuda", precision="bf16", adapter=None):
         self.model_name = model_name
         self.device = device
         self.precision = precision
+        self.adapter = adapter
         self.model = None
         self.tokenizer = None
 
@@ -100,7 +101,7 @@ class Evo2Scorer(LikelihoodScorer):
 
 
 class HyenaDNAScorer(LikelihoodScorer):
-    """Score using HyenaDNA."""
+    """Score using HyenaDNA, optionally with a LoRA adapter."""
 
     def load(self):
         import torch
@@ -115,15 +116,30 @@ class HyenaDNAScorer(LikelihoodScorer):
         )
         self.model = AutoModelForCausalLM.from_pretrained(
             model_id, torch_dtype=dtype, trust_remote_code=True
-        ).to(self.device).eval()
+        )
+
+        if self.adapter:
+            from peft import PeftModel
+            self.model = PeftModel.from_pretrained(self.model, self.adapter)
+            self.model = self.model.merge_and_unload()
+
+        self.model = self.model.to(self.device).eval()
 
     def score(self, sequence):
         import torch
 
         tokens = self.tokenizer(sequence, return_tensors="pt").to(self.device)
+        input_ids = tokens["input_ids"]
         with torch.no_grad():
-            outputs = self.model(**tokens, labels=tokens["input_ids"])
-        return -outputs.loss.item()
+            outputs = self.model(input_ids=input_ids)
+            logits = outputs.logits if hasattr(outputs, "logits") else outputs[0]
+            shift_logits = logits[:, :-1, :].contiguous()
+            shift_labels = input_ids[:, 1:].contiguous()
+            loss = torch.nn.functional.cross_entropy(
+                shift_logits.view(-1, shift_logits.size(-1)),
+                shift_labels.view(-1),
+            )
+        return -loss.item()
 
 
 class NTScorer(LikelihoodScorer):
@@ -168,27 +184,79 @@ class NTScorer(LikelihoodScorer):
         return total_ll / n_tokens if n_tokens else 0.0
 
 
+class Evo2NativeScorer(LikelihoodScorer):
+    """Score using native evo2 package (required for 7B + LoRA adapters)."""
+
+    def load(self):
+        import torch
+
+        _real_torch_load = torch.load
+        def _compat_torch_load(*args, **kwargs):
+            kwargs["weights_only"] = False
+            return _real_torch_load(*args, **kwargs)
+        torch.load = _compat_torch_load
+
+        from evo2 import Evo2
+        model_name = "evo2_7b_base" if "7b" in self.model_name else "evo2_1b_base"
+        wrapper = Evo2(model_name)
+        self.model = wrapper.model
+        self.tokenizer = wrapper.tokenizer
+
+        for name, param in self.model.named_parameters():
+            param.data = param.data.clone()
+        for name, buf in self.model.named_buffers():
+            buf.data = buf.data.clone()
+
+        if self.adapter:
+            if hasattr(self.model, "config"):
+                self.model.config = dict(self.model.config) if isinstance(self.model.config, dict) else {}
+            from peft import PeftModel
+            self.model = PeftModel.from_pretrained(self.model, self.adapter)
+            self.model = self.model.merge_and_unload()
+
+        self.model.eval()
+
+    def score(self, sequence):
+        import torch
+        import torch.nn.functional as F
+
+        ids = self.tokenizer.tokenize(sequence)
+        input_ids = torch.tensor([ids], dtype=torch.long).to(self.device)
+
+        with torch.no_grad(), torch.amp.autocast("cuda", dtype=torch.bfloat16):
+            logits, _ = self.model(input_ids)
+            shift_logits = logits[:, :-1, :].contiguous()
+            shift_labels = input_ids[:, 1:].contiguous()
+            loss = F.cross_entropy(
+                shift_logits.view(-1, shift_logits.size(-1)),
+                shift_labels.view(-1),
+            )
+        return -loss.item()
+
+
 SCORERS = {
     "evo2-1b": Evo2Scorer,
     "evo2-7b": Evo2Scorer,
+    "evo2-7b-native": Evo2NativeScorer,
     "hyenadna": HyenaDNAScorer,
     "nt": NTScorer,
 }
 
 
-def get_scorer(model_name, device="cuda", precision="bf16"):
+def get_scorer(model_name, device="cuda", precision="bf16", adapter=None):
     cls = SCORERS.get(model_name)
     if cls is None:
         raise ValueError(f"Unknown model: {model_name}. Options: {list(SCORERS)}")
-    return cls(model_name, device, precision)
+    return cls(model_name, device, precision, adapter=adapter)
 
 
 def run_scoring(candidates_path, model_name, config, outdir,
-                device="cuda", precision="bf16", batch_report=100):
+                device="cuda", precision="bf16", batch_report=100,
+                adapter=None):
     """Score all candidates and write results."""
     os.makedirs(outdir, exist_ok=True)
 
-    scorer = get_scorer(model_name, device, precision)
+    scorer = get_scorer(model_name, device, precision, adapter=adapter)
     print(f"Loading {model_name}...", flush=True)
     scorer.load()
     print("Model loaded.", flush=True)
@@ -249,16 +317,18 @@ def main():
     parser = argparse.ArgumentParser(description="Tier-3 log-likelihood scoring")
     parser.add_argument("--candidates", required=True, help="Input FASTA (nucleotide)")
     parser.add_argument("--model", default="evo2-1b",
-                        choices=list(SCORERS), help="Model backend")
+                        choices=sorted(SCORERS), help="Model backend")
     parser.add_argument("--config", default="config/project.yaml")
     parser.add_argument("--outdir", default="results/score/loglikelihood")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--precision", default="bf16", choices=["bf16", "fp16", "fp32"])
+    parser.add_argument("--adapter", default=None, help="Path to LoRA adapter directory")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
     _, stats = run_scoring(
         args.candidates, args.model, cfg, args.outdir, args.device, args.precision,
+        adapter=args.adapter,
     )
     print(f"\nScored {stats['n']} candidates with {stats['model']}")
     if stats["n"]:

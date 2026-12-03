@@ -24,7 +24,7 @@
 
 set -euo pipefail
 
-PROJECT_ROOT="/sciclone/data10/caschaefers/supercomputing_final/MycoEvo"
+PROJECT_ROOT="${SLURM_SUBMIT_DIR:-$(pwd)}"
 cd "$PROJECT_ROOT"
 mkdir -p logs
 

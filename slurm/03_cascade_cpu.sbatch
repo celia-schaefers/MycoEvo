@@ -9,7 +9,7 @@
 #SBATCH --mem=64G
 #
 # CPU tiers of the filter cascade (tiers 1-2).
-# Designed to run as a SLURM array over candidate shards for the APSC 424
+# Designed to run as a SLURM array over candidate shards for the
 # scaling study.
 #
 # Cluster: kuro (64 AMD EPYC 9334 cores/node, 384 GB RAM)
@@ -28,14 +28,14 @@
 
 set -euo pipefail
 
-PROJECT_ROOT="/sciclone/data10/caschaefers/supercomputing_final/MycoEvo"
+PROJECT_ROOT="${SLURM_SUBMIT_DIR:-$(pwd)}"
 cd "$PROJECT_ROOT"
 mkdir -p logs
 
 # ── conda ────────────────────────────────────────────────────────────────
 module load miniforge3
 source "$(conda info --base)/etc/profile.d/conda.sh"
-export CONDA_ENVS_PATH="/sciclone/data10/caschaefers/conda_envs"
+export CONDA_ENVS_PATH="${PROJECT_ROOT}/../conda_envs"
 conda activate mycoevo-bio
 
 # ── paths ────────────────────────────────────────────────────────────────

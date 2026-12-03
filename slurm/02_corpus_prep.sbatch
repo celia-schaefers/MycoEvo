@@ -28,7 +28,7 @@
 
 set -euo pipefail
 
-PROJECT_ROOT="/sciclone/data10/caschaefers/supercomputing_final/MycoEvo"
+PROJECT_ROOT="${SLURM_SUBMIT_DIR:-$(pwd)}"
 cd "$PROJECT_ROOT"
 mkdir -p logs
 
@@ -57,7 +57,7 @@ for set_name in clusterG myco; do
     python scripts/corpus/dereplicate.py \
         --set-name "$set_name" \
         --threads "$THREADS" \
-        --holdout BPs
+        --holdout BPs \
     echo
 done
 

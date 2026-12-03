@@ -7,7 +7,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=128G
-#SBATCH --gres=gpu:nvidia_a30:1
+#SBATCH --gres=gpu:1
 #
 # GPU scoring tiers (tier 3 log-likelihood + tier 4 structure).
 #
@@ -29,14 +29,14 @@
 
 set -euo pipefail
 
-PROJECT_ROOT="/sciclone/data10/caschaefers/supercomputing_final/MycoEvo"
+PROJECT_ROOT="${SLURM_SUBMIT_DIR:-$(pwd)}"
 cd "$PROJECT_ROOT"
 mkdir -p logs
 
 # ── conda ────────────────────────────────────────────────────────────────
 module load miniforge3
 source "$(conda info --base)/etc/profile.d/conda.sh"
-export CONDA_ENVS_PATH="/sciclone/data10/caschaefers/conda_envs"
+export CONDA_ENVS_PATH="${PROJECT_ROOT}/../conda_envs"
 conda activate mycoevo-dl
 
 # ── sanity check ─────────────────────────────────────────────────────────

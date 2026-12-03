@@ -5,7 +5,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
-#SBATCH --gres=gpu:nvidia_a30:1
+#SBATCH --gres=gpu:1
 #SBATCH --time=02:00:00
 #SBATCH --output=logs/04_score_controls_gpu_%j.out
 #SBATCH --error=logs/04_score_controls_gpu_%j.err
@@ -38,7 +38,7 @@
 
 set -euo pipefail
 
-PROJECT_ROOT="/sciclone/data10/caschaefers/supercomputing_final/MycoEvo"
+PROJECT_ROOT="${SLURM_SUBMIT_DIR:-$(pwd)}"
 cd "$PROJECT_ROOT"
 mkdir -p logs
 

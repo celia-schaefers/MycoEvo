@@ -93,7 +93,7 @@ compute:
   fetch:                          # I/O-bound, single core, needs internet
     cluster: bora
     partition: batch
-  cascade:                        # tiers 1-2 + the APSC 424 scaling study
+  cascade:                        # tiers 1-2 + scaling study
     cluster: kuro                 # 47 nodes x 64 AMD EPYC 9334 cores, 384 GB
     partition: null               # TBD -- confirm once access is granted
     cores_per_node: 64

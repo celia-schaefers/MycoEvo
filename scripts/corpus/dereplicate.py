@@ -127,8 +127,8 @@ def read_edges(path: Path, ani: float, min_af: float) -> pd.DataFrame:
             f"Actual header: {list(edges.columns)}"
         )
 
-    ref_col = find("Ref_name", "Ref_file", "Ref")
-    qry_col = find("Query_name", "Query_file", "Query")
+    ref_col = find("Ref_file", "Ref_name", "Ref")
+    qry_col = find("Query_file", "Query_name", "Query")
     ani_col = find("ANI")
     af_ref = find("Align_fraction_ref", "Align_fraction_reference")
     af_qry = find("Align_fraction_query")

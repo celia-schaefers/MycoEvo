@@ -2,31 +2,34 @@
 """Combine all tier results into a single ranked table.
 
 Reads per-tier outputs (tier 1 sequence checks, tier 2 annotation, tier 3
-log-likelihood, tier 4 structure) and the control-arm metadata, then joins
-them into one table with a composite viability score.
+log-likelihood) and control-arm or candidate metadata, then joins them into
+one table with a composite viability score.
 
-The composite score is the product of:
-  - tier 3 mean log-likelihood (normalized to [0,1] by min-max over the cohort)
-  - tier 4 mean pLDDT / 100
-  - tier 4 TM-score to WT (structural similarity)
+Primary scoring mode — Delta LL (requires --tier3-generic):
+    delta_loglik = LL_finetuned - LL_generic
+    Candidates ranked by delta_loglik descending.
 
-This score has no absolute meaning — it is a ranking signal whose separation
-between known-functional and random controls is the quality metric. The
-threshold that best separates those classes becomes the viability floor for
-candidate selection (config `selection.viability_score_floor`).
+    The delta captures what the fine-tuned model learned beyond the generic
+    base. Functional variants shift more positively under fine-tuning than
+    random ones (Cohen's d ≈ 0.68 on controls, vs 0.43 for raw LL).
+
+Fallback — Raw LL (when --tier3-generic is not provided):
+    Candidates ranked by mean_loglik descending.
+
+Tier 4 (structure) is accepted but optional. AF2/ESMFold pLDDT showed no
+discrimination for gp22 (797 aa) on controls, so it is excluded from the
+composite by default. Pass --use-tier4 to include it.
 
 Outputs (in --outdir):
-  composite_scores.tsv      full table, all tiers + composite
-  composite_summary.json    separation stats, threshold recommendation
+  composite_scores.tsv      full table, all tiers + composites
+  composite_summary.json    separation stats for each scoring mode
   score_distribution.tsv    per-class score summaries for the thesis
 
 Usage:
-    python -I scripts/score/composite_score.py \
-        --controls data/reference/controls/controls.tsv \
-        --tier1 results/filter/tier1_sequence/tier1_summary.tsv \
-        --tier3 results/score/loglikelihood/loglikelihood_scores.tsv \
-        --tier4-plddt results/score/structure/structure_scores.tsv \
-        --tier4-foldseek results/score/foldseek/tier4_foldseek_results.parquet
+    python -I scripts/score/composite_score.py \\
+        --controls data/reference/controls/controls.tsv \\
+        --tier3 results/score/loglikelihood_evo2_finetuned/loglikelihood_scores.tsv \\
+        --tier3-generic results/score/loglikelihood_evo2_generic/loglikelihood_scores.tsv
 """
 
 from __future__ import annotations
@@ -94,22 +97,15 @@ def normalize_minmax(values):
     return [(v - lo) / (hi - lo) if v == v else 0.0 for v in values]
 
 
-def compute_composite(tier3_norm, plddt_norm, tmscore):
-    """Composite viability score — geometric mean of available signals."""
-    components = []
-    if tier3_norm is not None and tier3_norm > 0:
-        components.append(tier3_norm)
-    if plddt_norm is not None and plddt_norm > 0:
-        components.append(plddt_norm)
-    if tmscore is not None and tmscore > 0:
-        components.append(tmscore)
-
-    if not components:
+def compute_composite(components):
+    """Geometric mean of positive components."""
+    pos = [c for c in components if c is not None and c > 0]
+    if not pos:
         return 0.0
     product = 1.0
-    for c in components:
+    for c in pos:
         product *= c
-    return product ** (1.0 / len(components))
+    return product ** (1.0 / len(pos))
 
 
 def main():
@@ -117,17 +113,20 @@ def main():
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--controls", type=Path,
-                        default=REPO_ROOT / "data" / "reference" / "controls" / "controls.tsv",
-                        help="control-arm metadata TSV")
+    parser.add_argument("--controls", type=Path, default=None,
+                        help="control-arm metadata TSV (omit for candidate mode)")
     parser.add_argument("--tier1", type=Path, default=None,
                         help="tier1_summary.tsv")
     parser.add_argument("--tier3", type=Path, default=None,
-                        help="loglikelihood_scores.tsv or tier3_likelihood_results.parquet")
+                        help="loglikelihood_scores.tsv (fine-tuned model)")
+    parser.add_argument("--tier3-generic", type=Path, default=None,
+                        help="loglikelihood_scores.tsv (generic model, enables delta scoring)")
     parser.add_argument("--tier4-plddt", type=Path, default=None,
-                        help="structure_scores.tsv or tier4_esmfold_results.parquet")
+                        help="structure_scores.tsv (optional, excluded from composite by default)")
     parser.add_argument("--tier4-foldseek", type=Path, default=None,
-                        help="tier4_foldseek_results.parquet or foldseek TSV")
+                        help="foldseek TSV (optional, excluded from composite by default)")
+    parser.add_argument("--use-tier4", action="store_true",
+                        help="Include tier 4 structure scores in composite (off by default)")
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--outdir", type=Path,
                         default=REPO_ROOT / "results" / "score" / "composite")
@@ -135,62 +134,70 @@ def main():
 
     os.makedirs(args.outdir, exist_ok=True)
 
-    # Load control metadata
-    controls = read_tsv(args.controls, key_col="name")
-    if not controls:
-        print("ERROR: no control metadata — run prepare_controls.py first",
-              file=sys.stderr)
-        return 1
-
-    names = list(controls.keys())
-    print(f"Controls: {len(names)} sequences")
-
     # Load tier results
     tier1 = read_tsv(args.tier1, key_col="name") if args.tier1 else {}
-    tier3 = {}
-    if args.tier3 and str(args.tier3).endswith(".parquet"):
-        tier3 = read_parquet_as_dict(args.tier3, key_col="seq_id")
-    elif args.tier3:
-        tier3 = read_tsv(args.tier3, key_col="name")
 
-    tier4_plddt = {}
-    if args.tier4_plddt and str(args.tier4_plddt).endswith(".parquet"):
-        tier4_plddt = read_parquet_as_dict(args.tier4_plddt, key_col="seq_id")
-    elif args.tier4_plddt:
-        tier4_plddt = read_tsv(args.tier4_plddt, key_col="name")
+    def _load_tier(path, tsv_key="name", parquet_key="seq_id"):
+        if not path:
+            return {}
+        if str(path).endswith(".parquet"):
+            return read_parquet_as_dict(path, key_col=parquet_key)
+        return read_tsv(path, key_col=tsv_key)
 
-    tier4_fs = {}
-    if args.tier4_foldseek and str(args.tier4_foldseek).endswith(".parquet"):
-        tier4_fs = read_parquet_as_dict(args.tier4_foldseek, key_col="seq_id")
-    elif args.tier4_foldseek:
-        tier4_fs = read_tsv(args.tier4_foldseek, key_col="seq_id")
+    tier3 = _load_tier(args.tier3)
+    tier3_generic = _load_tier(args.tier3_generic)
+    has_delta = bool(tier3_generic)
+    tier4_plddt = _load_tier(args.tier4_plddt)
+    tier4_fs = _load_tier(args.tier4_foldseek, tsv_key="seq_id", parquet_key="seq_id")
+
+    # Determine mode: control-arm (with metadata) or candidate (names from scores)
+    controls = {}
+    if args.controls and os.path.exists(args.controls):
+        controls = read_tsv(args.controls, key_col="name")
+
+    if controls:
+        names = list(controls.keys())
+        mode = "controls"
+        print(f"Control mode: {len(names)} sequences")
+    else:
+        names = sorted(set(tier3.keys()) | set(tier3_generic.keys()))
+        mode = "candidates"
+        print(f"Candidate mode: {len(names)} sequences (from LL score files)")
 
     # Build combined rows
     rows = []
     for name in names:
-        ctrl = controls[name]
+        ctrl = controls.get(name, {})
         t1 = tier1.get(name, {})
         t3 = tier3.get(name, {})
+        t3g = tier3_generic.get(name, {})
         t4p = tier4_plddt.get(name, {})
         t4f = tier4_fs.get(name, {})
 
-        rows.append({
+        ll_ft = safe_float(t3.get("mean_loglik"))
+        ll_gen = safe_float(t3g.get("mean_loglik"))
+
+        row = {
             "name": name,
-            "class": ctrl.get("class", ""),
+            "class": ctrl.get("class", "candidate"),
             "phenotype": ctrl.get("phenotype", ""),
             "n_mutations": int(ctrl.get("n_mutations", 0)),
-            "length_bp": int(ctrl.get("length_bp", 0)),
+            "length_bp": int(ctrl.get("length_bp", 0)) or int(safe_float(t3.get("length_bp"))),
             "gc": safe_float(ctrl.get("gc")),
             # Tier 1
             "tier1_pass": t1.get("tier1_pass", ""),
             "tier1_reasons": t1.get("tier1_reasons", ""),
             # Tier 3
-            "mean_loglik": safe_float(t3.get("mean_loglik")),
+            "mean_loglik": ll_ft,
             # Tier 4 structure
             "mean_plddt": safe_float(t4p.get("mean_plddt")),
             "tmscore_to_wt": safe_float(t4f.get("tmscore",
                                         t4p.get("tmscore_to_wt"))),
-        })
+        }
+        if has_delta:
+            row["mean_loglik_generic"] = ll_gen
+            row["delta_loglik"] = ll_ft - ll_gen if (ll_ft and ll_gen) else 0.0
+        rows.append(row)
 
     # Normalize log-likelihood across the cohort for composite scoring
     logliks = [r["mean_loglik"] for r in rows]
@@ -198,17 +205,36 @@ def main():
     loglik_norms = normalize_minmax(logliks)
     plddt_norms = [p / 100.0 for p in plddts]
 
+    # Delta LL normalization (when generic scores are provided)
+    if has_delta:
+        deltas = [r["delta_loglik"] for r in rows]
+        delta_norms = normalize_minmax(deltas)
+    else:
+        delta_norms = [None] * len(rows)
+
+    use_tier4 = args.use_tier4
+
     for i, row in enumerate(rows):
         row["loglik_norm"] = round(loglik_norms[i], 4)
         row["plddt_norm"] = round(plddt_norms[i], 4)
-        row["composite_score"] = round(compute_composite(
-            loglik_norms[i],
-            plddt_norms[i],
-            row["tmscore_to_wt"],
-        ), 4)
 
-    # Sort by composite score descending
-    rows.sort(key=lambda r: r["composite_score"], reverse=True)
+        raw_components = [loglik_norms[i]]
+        if use_tier4:
+            raw_components.append(plddt_norms[i])
+            raw_components.append(row["tmscore_to_wt"])
+        row["composite_score"] = round(compute_composite(raw_components), 4)
+
+        if has_delta:
+            row["delta_loglik_norm"] = round(delta_norms[i], 4)
+            delta_components = [delta_norms[i]]
+            if use_tier4:
+                delta_components.append(plddt_norms[i])
+                delta_components.append(row["tmscore_to_wt"])
+            row["composite_delta"] = round(compute_composite(delta_components), 4)
+
+    # Primary sort: delta LL composite if available, else raw LL composite
+    sort_key = "composite_delta" if has_delta else "composite_score"
+    rows.sort(key=lambda r: r.get(sort_key, 0), reverse=True)
 
     # Write full table
     fieldnames = [
@@ -219,6 +245,11 @@ def main():
         "tmscore_to_wt",
         "composite_score",
     ]
+    if has_delta:
+        fieldnames.extend([
+            "mean_loglik_generic", "delta_loglik", "delta_loglik_norm",
+            "composite_delta",
+        ])
     tsv_path = args.outdir / "composite_scores.tsv"
     with open(tsv_path, "w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=fieldnames, delimiter="\t",
@@ -266,44 +297,49 @@ def main():
         writer.writeheader()
         writer.writerows(dist_rows)
 
-    # Separation analysis
-    func_scores = [r["composite_score"] for r in rows
-                   if r["phenotype"] in ("functional",)]
-    rand_scores = [r["composite_score"] for r in rows
-                   if r["class"] == "random_control"]
-    wt_score = [r["composite_score"] for r in rows
-                if r["class"] == "wild_type"]
+    # Separation analysis (control mode only — needs class labels)
+    def compute_separation(rows, score_key):
+        func = [r[score_key] for r in rows if r["phenotype"] == "functional"]
+        rand = [r[score_key] for r in rows if r["class"] == "random_control"]
+        wt = [r[score_key] for r in rows if r["class"] == "wild_type"]
+        result = {
+            "score_key": score_key,
+            "wt": wt[0] if wt else None,
+            "functional_mean": sum(func) / len(func) if func else None,
+            "random_mean": sum(rand) / len(rand) if rand else None,
+        }
+        if func and rand:
+            result["functional_min"] = min(func)
+            result["random_max"] = max(rand)
+            result["separation"] = round(min(func) - max(rand), 6)
+        return result
 
-    summary = {
-        "n_total": len(rows),
-        "n_wild_type": len(wt_score),
-        "n_known_mutants": sum(1 for r in rows if r["class"] == "known_mutant"),
-        "n_random_controls": len(rand_scores),
-        "wt_composite": wt_score[0] if wt_score else None,
-        "functional_mean": sum(func_scores) / len(func_scores) if func_scores else None,
-        "random_mean": sum(rand_scores) / len(rand_scores) if rand_scores else None,
-    }
+    summary = {"n_total": len(rows), "mode": mode}
 
-    if func_scores and rand_scores:
-        func_min = min(func_scores)
-        rand_max = max(rand_scores)
-        summary["functional_min"] = func_min
-        summary["random_max"] = rand_max
-        summary["separation"] = round(func_min - rand_max, 4)
-        if summary["separation"] > 0:
-            summary["recommended_threshold"] = round(
-                (func_min + rand_max) / 2, 4
-            )
-            summary["threshold_note"] = (
-                "midpoint between worst functional and best random — "
-                "adjust based on desired sensitivity/specificity tradeoff"
-            )
-        else:
-            summary["recommended_threshold"] = None
-            summary["threshold_note"] = (
-                "functional and random distributions overlap — the pipeline "
-                "cannot cleanly separate them at this tier combination"
-            )
+    if mode == "controls":
+        sep_raw = compute_separation(rows, "composite_score")
+        summary.update({
+            "n_wild_type": sum(1 for r in rows if r["class"] == "wild_type"),
+            "n_known_mutants": sum(1 for r in rows if r["class"] == "known_mutant"),
+            "n_random_controls": sum(1 for r in rows if r["class"] == "random_control"),
+            "raw_ll": sep_raw,
+        })
+        if has_delta:
+            summary["delta_ll"] = compute_separation(rows, "composite_delta")
+    else:
+        sort_key = "composite_delta" if has_delta else "composite_score"
+        all_scores = [r[sort_key] for r in rows]
+        summary.update({
+            "score_key": sort_key,
+            "mean": sum(all_scores) / len(all_scores) if all_scores else 0,
+            "min": min(all_scores) if all_scores else 0,
+            "max": max(all_scores) if all_scores else 0,
+        })
+        if has_delta:
+            deltas_raw = [r["delta_loglik"] for r in rows]
+            summary["delta_loglik_mean"] = sum(deltas_raw) / len(deltas_raw) if deltas_raw else 0
+            summary["delta_loglik_min"] = min(deltas_raw) if deltas_raw else 0
+            summary["delta_loglik_max"] = max(deltas_raw) if deltas_raw else 0
 
     summary_path = args.outdir / "composite_summary.json"
     with open(summary_path, "w") as fh:
@@ -312,25 +348,47 @@ def main():
     # Print report
     print()
     print("=" * 68)
-    print("COMPOSITE SCORING — CONTROL ARM")
+    if mode == "controls":
+        print("COMPOSITE SCORING — CONTROL ARM")
+    else:
+        print("COMPOSITE SCORING — CANDIDATES")
     print("=" * 68)
+
     for dr in dist_rows:
         print(f"  {dr['class']:<20} n={dr['n']:<4} composite={dr['composite_mean']}")
-    print()
-    if wt_score:
-        print(f"  WT score:            {wt_score[0]:.4f}")
-    if func_scores:
-        print(f"  Functional mean:     {summary['functional_mean']:.4f}  "
-              f"(min={summary.get('functional_min', '?')})")
-    if rand_scores:
-        print(f"  Random mean:         {summary['random_mean']:.4f}  "
-              f"(max={summary.get('random_max', '?')})")
-    if "separation" in summary:
-        sep = summary["separation"]
-        verdict = "CLEAN" if sep > 0 else "OVERLAPPING"
-        print(f"  Separation:          {sep:.4f}  [{verdict}]")
-    if summary.get("recommended_threshold"):
-        print(f"  Recommended floor:   {summary['recommended_threshold']:.4f}")
+
+    if mode == "controls":
+        def print_sep(label, sep):
+            print(f"\n  --- {label} ---")
+            if sep.get("wt") is not None:
+                print(f"  WT score:            {sep['wt']:.4f}")
+            if sep.get("functional_mean") is not None:
+                print(f"  Functional mean:     {sep['functional_mean']:.4f}  "
+                      f"(min={sep.get('functional_min', '?'):.4f})")
+            if sep.get("random_mean") is not None:
+                print(f"  Random mean:         {sep['random_mean']:.4f}  "
+                      f"(max={sep.get('random_max', '?'):.4f})")
+            if "separation" in sep:
+                s = sep["separation"]
+                verdict = "CLEAN" if s > 0 else "OVERLAPPING"
+                print(f"  Separation:          {s:.6f}  [{verdict}]")
+
+        print_sep("Raw LL composite", summary["raw_ll"])
+        if has_delta:
+            print_sep("Delta LL composite (finetuned - generic)", summary["delta_ll"])
+    else:
+        sort_key = "composite_delta" if has_delta else "composite_score"
+        print(f"\n  Ranked by: {sort_key}")
+        print(f"  Score range: [{summary['min']:.4f}, {summary['max']:.4f}]")
+        print(f"  Score mean:  {summary['mean']:.4f}")
+        if has_delta:
+            print(f"  Delta LL range: [{summary['delta_loglik_min']:.6f}, {summary['delta_loglik_max']:.6f}]")
+        print(f"\n  Top 10:")
+        for r in rows[:10]:
+            score = r.get(sort_key, 0)
+            delta = f"  delta={r.get('delta_loglik', 0):.6f}" if has_delta else ""
+            print(f"    {r['name']:<30s} {sort_key}={score:.4f}{delta}")
+
     print()
     print(f"  {tsv_path}")
     print(f"  {dist_path}")

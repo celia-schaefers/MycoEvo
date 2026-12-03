@@ -85,7 +85,8 @@ def predict_esmfold(aa_seq, name, pdb_dir, device="cuda", chunk_size=64):
     tokenizer = EsmTokenizer.from_pretrained("facebook/esmfold_v1")
     model = EsmForProteinFolding.from_pretrained("facebook/esmfold_v1")
     model = model.to(device)
-    model.half()
+    if torch.cuda.is_bf16_supported():
+        model = model.to(torch.bfloat16)
     model.trunk.set_chunk_size(chunk_size)
 
     inputs = tokenizer(aa_seq, return_tensors="pt", add_special_tokens=False).to(device)
@@ -93,10 +94,14 @@ def predict_esmfold(aa_seq, name, pdb_dir, device="cuda", chunk_size=64):
     with torch.no_grad():
         outputs = model(**inputs)
 
-    plddt = outputs["plddt"][0, :, 1].cpu().numpy()
+    plddt = outputs["plddt"][0].squeeze(-1).cpu().float().numpy()
     mean_plddt = float(plddt.mean())
 
-    pdb_str = model.output_to_pdb(outputs)[0]
+    outputs_f32 = {
+        k: v.float() if isinstance(v, torch.Tensor) and v.is_floating_point() else v
+        for k, v in outputs.items()
+    }
+    pdb_str = model.output_to_pdb(outputs_f32)[0]
     pdb_path = os.path.join(pdb_dir, f"{name}.pdb")
     with open(pdb_path, "w") as fh:
         fh.write(pdb_str)
@@ -107,9 +112,10 @@ def predict_esmfold(aa_seq, name, pdb_dir, device="cuda", chunk_size=64):
 class ESMFoldPredictor:
     """Persistent ESMFold model to avoid reloading per candidate."""
 
-    def __init__(self, device="cuda", chunk_size=64):
+    def __init__(self, device="cuda", chunk_size=64, precision="bf16"):
         self.device = device
         self.chunk_size = chunk_size
+        self.precision = precision
         self.model = None
         self.tokenizer = None
 
@@ -122,7 +128,13 @@ class ESMFoldPredictor:
         self.tokenizer = EsmTokenizer.from_pretrained("facebook/esmfold_v1")
         self.model = EsmForProteinFolding.from_pretrained("facebook/esmfold_v1")
         self.model = self.model.to(self.device)
-        self.model.half()
+
+        if self.precision == "bf16" and torch.cuda.is_bf16_supported():
+            self.model = self.model.to(torch.bfloat16)
+        elif self.precision == "fp16":
+            self.model.half()
+        # else: keep fp32
+
         self.model.trunk.set_chunk_size(self.chunk_size)
         self.model.eval()
 
@@ -155,10 +167,14 @@ class ESMFoldPredictor:
         with torch.no_grad():
             outputs = self.model(**inputs)
 
-        plddt = outputs["plddt"][0, :, 1].cpu().numpy()
+        plddt = outputs["plddt"][0].squeeze(-1).cpu().float().numpy()
         mean_plddt = float(plddt.mean())
 
-        pdb_str = self.model.output_to_pdb(outputs)[0]
+        outputs_f32 = {
+            k: v.float() if isinstance(v, torch.Tensor) and v.is_floating_point() else v
+            for k, v in outputs.items()
+        }
+        pdb_str = self.model.output_to_pdb(outputs_f32)[0]
         pdb_path = os.path.join(pdb_dir, f"{name}.pdb")
         with open(pdb_path, "w") as fh:
             fh.write(pdb_str)
@@ -220,7 +236,8 @@ def run_foldseek_batch(pdb_dir, wt_pdb, outdir):
     return results
 
 
-def run_tier4(candidates_path, wt_pdb, config, outdir, device="cuda"):
+def run_tier4(candidates_path, wt_pdb, config, outdir, device="cuda",
+              precision="bf16"):
     """Run full tier-4 scoring. Returns rows and stats."""
     os.makedirs(outdir, exist_ok=True)
 
@@ -232,7 +249,8 @@ def run_tier4(candidates_path, wt_pdb, config, outdir, device="cuda"):
     os.makedirs(pdb_dir, exist_ok=True)
 
     # Load ESMFold once
-    predictor = ESMFoldPredictor(device=device, chunk_size=chunk_size)
+    predictor = ESMFoldPredictor(device=device, chunk_size=chunk_size,
+                                 precision=precision)
     print("Loading ESMFold...", flush=True)
     predictor.load()
     print("ESMFold loaded.", flush=True)
@@ -317,10 +335,12 @@ def main():
     parser.add_argument("--config", default="config/project.yaml")
     parser.add_argument("--outdir", default="results/score/structure")
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--precision", default="bf16", choices=["bf16", "fp16", "fp32"])
     args = parser.parse_args()
 
     cfg = load_config(args.config)
-    _, stats = run_tier4(args.candidates, args.wt_pdb, cfg, args.outdir, args.device)
+    _, stats = run_tier4(args.candidates, args.wt_pdb, cfg, args.outdir,
+                         args.device, args.precision)
 
     print(f"\nStructure: {stats['plddt_pass']}/{stats['total']} pass pLDDT threshold, "
           f"{stats['plddt_fail']} fail")

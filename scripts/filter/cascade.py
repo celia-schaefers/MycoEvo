@@ -10,7 +10,7 @@ This is the main entry point for the filter cascade. It chains:
 Each tier reads the previous tier's PASS output. The funnel table — candidates
 entering and surviving each gate — goes in the thesis.
 
-For the APSC 424 scaling study, run tiers 1-2 as a SLURM array over candidate
+For the scaling study, run tiers 1-2 as a SLURM array over candidate
 shards on kuro; see slurm/03_cascade_cpu.sbatch.
 
 Usage:
