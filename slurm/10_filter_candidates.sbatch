@@ -11,8 +11,8 @@
 #
 # Run tiers 1-2 filter cascade on generated candidates (CPU only).
 #
-#   module load slurm/bora    # or any CPU cluster
-#   cd /sciclone/data10/caschaefers/supercomputing_final/MycoEvo
+#   module load slurm/<cpu-cluster>     # any CPU cluster (e.g. bora)
+#   cd <repo root>
 #   sbatch slurm/10_filter_candidates.sbatch
 
 set -euo pipefail

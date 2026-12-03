@@ -16,8 +16,8 @@
 #
 # 12 sequences × ~10-30 min each = 2-6 hours.
 #
-#   module load slurm/gulf
-#   cd /sciclone/data10/caschaefers/supercomputing_final/MycoEvo
+#   module load slurm/<gpu-cluster>     # needs >=48 GB VRAM (e.g. gulf A40)
+#   cd <repo root>
 #   sbatch slurm/13c_af2_controls_test.sbatch
 
 set -euo pipefail

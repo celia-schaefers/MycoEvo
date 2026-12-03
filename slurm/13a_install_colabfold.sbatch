@@ -13,8 +13,8 @@
 # Install ColabFold into the mycoevo-dl conda environment.
 # Needs GPU node so JAX can detect CUDA and install correct wheel.
 #
-#   module load slurm/gulf
-#   cd /sciclone/data10/caschaefers/supercomputing_final/MycoEvo
+#   module load slurm/<gpu-cluster>     # needs GPU for JAX CUDA detection
+#   cd <repo root>
 #   sbatch slurm/13a_install_colabfold.sbatch
 
 set -euo pipefail

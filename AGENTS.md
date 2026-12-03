@@ -4,7 +4,7 @@ This repository lives on the William & Mary HPC (SciClone). Follow these rules w
 
 ## Project context
 
-This is an **honors thesis** and coursework for **APSC 424 – Supercomputing for Science** at William & Mary. The user is a researcher in the [Saha Lab](https://sites.google.com/view/sahalab/home) (synthetic biology) and is participating in the [iGEM competition](https://competition.igem.org/).
+This is an honors thesis at William & Mary. The user is a researcher in the [Saha Lab](https://sites.google.com/view/sahalab/home) (synthetic biology) and is participating in the [iGEM competition](https://competition.igem.org/).
 
 ### Research problem
 

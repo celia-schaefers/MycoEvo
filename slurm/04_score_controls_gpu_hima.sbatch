@@ -19,7 +19,7 @@
 #   - 16 GB VRAM — tighter, but HyenaDNA-medium fits in fp32
 #   - Longer wall time (4h) since fp32 is slower
 #
-#   module load slurm/bora
+#   module load slurm/<gpu-cluster>     # needs GPU with >=16 GB (e.g. bora/hima V100)
 #   sbatch slurm/04_score_controls_gpu_hima.sbatch
 
 set -euo pipefail

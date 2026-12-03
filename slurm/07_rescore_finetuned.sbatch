@@ -13,7 +13,7 @@
 # Re-score control arm with fine-tuned HyenaDNA (stage 2 adapter).
 # Compares generic vs fine-tuned log-likelihood separation.
 #
-#   module load slurm/astral
+#   module load slurm/<gpu-cluster>     # any GPU cluster (e.g. astral A30)
 #   sbatch slurm/07_rescore_finetuned.sbatch
 
 set -euo pipefail

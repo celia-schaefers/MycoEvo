@@ -16,16 +16,11 @@
 #   Last resort: gulf (2× A40 48GB/node, but deep queue)
 #
 # Submit from dev node:
-#   module load slurm/astral
+#   module load slurm/<gpu-cluster>     # any GPU cluster (e.g. astral A30, gulf A40)
 #   sbatch slurm/04_score_gpu.sbatch
 #
-# For gulf (different GRES string):
-#   module load slurm/gulf
-#   sbatch --gres=gpu:nvidia_a40:1 --time=00:30:00 slurm/04_score_gpu.sbatch
-#   (NOTE: gulf DefaultTime is 30 min — always set --time explicitly!)
-#
-# For multiple GPUs on astral (8 available on as01):
-#   sbatch --gres=gpu:nvidia_a30:4 slurm/04_score_gpu.sbatch
+# For multiple GPUs (if available):
+#   sbatch --gres=gpu:4 slurm/04_score_gpu.sbatch
 
 set -euo pipefail
 

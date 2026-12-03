@@ -12,8 +12,8 @@
 # Download AlphaFold2 weights for ColabFold (~3.5 GB).
 # No GPU needed — just network access.
 #
-#   module load slurm/gulf    # or any cluster with internet
-#   cd /sciclone/data10/caschaefers/supercomputing_final/MycoEvo
+#   module load slurm/<cluster>         # any cluster with internet access
+#   cd <repo root>
 #   sbatch slurm/13a_download_af2_weights.sbatch
 
 set -euo pipefail

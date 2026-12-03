@@ -120,6 +120,6 @@ echo "=== finished: $(date)"
 echo
 echo "NEXT STEPS:"
 echo "  1. Submit the GPU scoring job:"
-echo "     module load slurm/astral"
+echo "     module load slurm/<gpu-cluster>"
 echo "     sbatch slurm/04_score_controls_gpu.sbatch"
 echo "  2. After GPU job completes, re-run this script for the full composite"

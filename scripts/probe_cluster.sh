@@ -22,7 +22,7 @@
 
 set -uo pipefail
 
-PROJECT_ROOT="/sciclone/data10/caschaefers/supercomputing_final/MycoEvo"
+PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT_DIR="${PROJECT_ROOT}/data/interim/cluster_probe"
 mkdir -p "$OUT_DIR"
 

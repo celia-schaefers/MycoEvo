@@ -19,8 +19,8 @@
 #   - slurm/13a_install_colabfold.sbatch completed
 #   - slurm/12_select_panel.sbatch completed (or provide --candidates)
 #
-#   module load slurm/gulf
-#   cd /sciclone/data10/caschaefers/supercomputing_final/MycoEvo
+#   module load slurm/<gpu-cluster>     # needs >=48 GB VRAM (e.g. gulf A40)
+#   cd <repo root>
 #   sbatch slurm/13b_af2_panel.sbatch
 
 set -euo pipefail

@@ -12,8 +12,8 @@
 # Diversity selection: pick the final 24-variant synthesis panel.
 # Ranks by composite_delta (delta LL), then greedy MaxMin for diversity.
 #
-#   module load slurm/bora    # or any CPU cluster
-#   cd /sciclone/data10/caschaefers/supercomputing_final/MycoEvo
+#   module load slurm/<cpu-cluster>     # any CPU cluster (e.g. bora)
+#   cd <repo root>
 #   sbatch slurm/12_select_panel.sbatch
 
 set -euo pipefail

@@ -12,8 +12,8 @@
 # Designed to run as a SLURM array over candidate shards for the
 # scaling study.
 #
-# Cluster: kuro (64 AMD EPYC 9334 cores/node, 384 GB RAM)
-# Submit from dev node after: module load slurm/kuro
+# Best on a many-core CPU cluster (e.g. kuro: 64 AMD EPYC cores/node).
+# Submit from dev node after: module load slurm/<cpu-cluster>
 #
 # Usage (single run, all candidates):
 #   sbatch slurm/03_cascade_cpu.sbatch

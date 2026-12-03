@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" width="480" height="210" style="font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #ffffff">
+<title>Filter cascade</title>
+<text x="240.0" y="22" text-anchor="middle" font-size="13" font-weight="600" fill="#191919">Filter cascade</text>
+<text x="104" y="45.0" text-anchor="end" font-size="10" fill="#666666">Generated</text>
+<rect x="110" y="30" width="310.0" height="22" fill="#b6d5f8" rx="3" ry="3"/>
+<rect x="110" y="30" width="4.0" height="22" fill="#b6d5f8"/>
+<text x="426.0" y="45.0" font-size="11" font-weight="500" fill="#191919">1,800</text>
+<text x="104" y="77.0" text-anchor="end" font-size="10" fill="#666666">Tier 1 pass</text>
+<rect x="110" y="62" width="192.7" height="22" fill="#84b9f3" rx="3" ry="3"/>
+<rect x="110" y="62" width="4.0" height="22" fill="#84b9f3"/>
+<text x="308.7" y="77.0" font-size="11" font-weight="500" fill="#191919">1,119</text>
+<text x="104" y="109.0" text-anchor="end" font-size="10" fill="#666666">Tier 2 pass</text>
+<rect x="110" y="94" width="192.7" height="22" fill="#519ced" rx="3" ry="3"/>
+<rect x="110" y="94" width="4.0" height="22" fill="#519ced"/>
+<text x="308.7" y="109.0" font-size="11" font-weight="500" fill="#191919">1,119</text>
+<text x="104" y="141.0" text-anchor="end" font-size="10" fill="#666666">Scored</text>
+<rect x="110" y="126" width="192.7" height="22" fill="#257de0" rx="3" ry="3"/>
+<rect x="110" y="126" width="4.0" height="22" fill="#257de0"/>
+<text x="308.7" y="141.0" font-size="11" font-weight="500" fill="#191919">1,119</text>
+<text x="104" y="173.0" text-anchor="end" font-size="10" fill="#666666">Final panel</text>
+<rect x="110" y="158" width="4.1" height="22" fill="#0f4a96" rx="3" ry="3"/>
+<text x="120.1" y="173.0" font-size="11" font-weight="500" fill="#191919">24</text>
+</svg>

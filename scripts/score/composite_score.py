@@ -11,7 +11,7 @@ Primary scoring mode — Delta LL (requires --tier3-generic):
 
     The delta captures what the fine-tuned model learned beyond the generic
     base. Functional variants shift more positively under fine-tuning than
-    random ones (Cohen's d ≈ 0.68 on controls, vs 0.43 for raw LL).
+    random ones (Cohen's d ≈ 0.70 on controls, vs 0.49 for raw LL).
 
 Fallback — Raw LL (when --tier3-generic is not provided):
     Candidates ranked by mean_loglik descending.

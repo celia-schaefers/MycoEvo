@@ -13,8 +13,8 @@
 # Re-score control arm with fine-tuned Evo 2 7B (epoch 2 adapter).
 # Compares generic vs fine-tuned log-likelihood separation.
 #
-#   module load slurm/gulf
-#   cd /sciclone/data10/caschaefers/supercomputing_final/MycoEvo
+#   module load slurm/<gpu-cluster>     # needs >=48 GB VRAM (e.g. gulf A40)
+#   cd <repo root>
 #   sbatch slurm/08_rescore_evo2.sbatch
 
 set -euo pipefail

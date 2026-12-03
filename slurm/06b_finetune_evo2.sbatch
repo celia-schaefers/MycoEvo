@@ -15,7 +15,7 @@
 # Target: gulf A40 nodes (48 GB VRAM, Ampere sm_86, bf16).
 # The 7B model runs in bf16 without FP8/Transformer Engine.
 #
-#   module load slurm/gulf
+#   module load slurm/<gpu-cluster>     # needs >=48 GB VRAM (e.g. gulf A40)
 #   sbatch slurm/06b_finetune_evo2.sbatch
 #
 # Evo 2 7B base context = 4096 bp (halved from 8192 to fit A40 VRAM).

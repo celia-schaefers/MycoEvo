@@ -14,8 +14,8 @@
 # Evo 2, then composite scoring ranked by delta LL.
 # (Tier 4 structure dropped — AF2/ESMFold showed no discrimination for 797 aa gp22.)
 #
-#   module load slurm/gulf
-#   cd /sciclone/data10/caschaefers/supercomputing_final/MycoEvo
+#   module load slurm/<gpu-cluster>     # needs >=48 GB VRAM (e.g. gulf A40)
+#   cd <repo root>
 #   sbatch slurm/11_score_candidates.sbatch
 
 set -euo pipefail

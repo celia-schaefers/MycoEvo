@@ -15,8 +15,8 @@
 # Profile mode: ~2-6s per batch of 200. Total ~1-2 min of generation,
 # but model loading takes ~10-15 min (loaded once, reused across batches).
 #
-#   module load slurm/gulf
-#   cd /sciclone/data10/caschaefers/supercomputing_final/MycoEvo
+#   module load slurm/<gpu-cluster>     # needs >=48 GB VRAM (e.g. gulf A40)
+#   cd <repo root>
 #   sbatch slurm/09_generate_candidates.sbatch
 
 set -euo pipefail

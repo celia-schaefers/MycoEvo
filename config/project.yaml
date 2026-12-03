@@ -26,7 +26,7 @@ accessions:
 
 corpus:
   source: https://phagesdb.org
-  derep_identity: 0.95             # MMseqs2 ANI for dereplication
+  derep_identity: 0.95             # skani ANI for dereplication
   split_by: cluster                # never random — SEA-PHAGES is highly redundant
   holdout_template: true           # BPs itself must be held out
 

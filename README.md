@@ -50,7 +50,7 @@ Template (BPs gp22, 2394 bp / 797 aa)
 │  Scoring (GPU)                    │
 │  Tier 3: Delta log-likelihood     │
 │    · LL_finetuned - LL_generic    │
-│    · Cohen's d ≈ 0.68 on controls│
+│    · Cohen's d ≈ 0.70 on controls│
 │  (Tier 4 structure dropped —      │
 │   ESMFold & AF2 showed no         │
 │   discrimination at 797 aa)       │
@@ -92,7 +92,7 @@ Known functional gp22 mutations (A306V, L462R, A604E, L462R+G780R) used as groun
 |---------------|--------------------------------|-------|
 | Raw LL (generic Evo 2) | 0.43 | Weak separation |
 | Raw LL (fine-tuned Evo 2) | 0.46 | Slight improvement |
-| **Delta LL (fine-tuned − generic)** | **0.68** | **Best discriminator** |
+| **Delta LL (fine-tuned − generic)** | **0.70** | **Best discriminator** |
 | ESMFold pLDDT | ~0 | Flat at ~0.36 (protein too large) |
 | AlphaFold2 pLDDT | ~0 | Flat at ~72 (no variant discrimination) |
 
@@ -139,7 +139,7 @@ All jobs ran on W&M SciClone HPC. GPU stages used NVIDIA A40 (48 GB VRAM).
 |-------|----------|-----------|-------|
 | Fine-tune HyenaDNA (stage 1) | A40 GPU | 28 min | 576 train seqs, 3 epochs, 36M tokens |
 | Fine-tune HyenaDNA (stage 2) | A40 GPU | <1 min | 13 train seqs, 5 epochs, 623K tokens |
-| Fine-tune Evo 2 7B (stage 1) | A40 GPU | 43 min | 606 genomes, 5 epochs, bf16 |
+| Fine-tune Evo 2 7B (stage 1) | A40 GPU | ~7.5 hr | 606 genomes, 3 epochs, 36M tokens, bf16 |
 | Fine-tune Evo 2 7B (stage 2) | A40 GPU | 40 min | 14 genomes (cluster G), 5 epochs |
 | Generate 1800 candidates | A40 GPU | 36 sec | Model load ~15s, generation 14s |
 | Filter cascade (tiers 1–2) | CPU | 4 sec | 1800 → 1119 |
@@ -148,7 +148,7 @@ All jobs ran on W&M SciClone HPC. GPU stages used NVIDIA A40 (48 GB VRAM).
 | AF2 structure (controls) | A40 GPU | 29 min | 12 seqs × 797 aa (evaluation only) |
 | Panel selection | CPU | 1 sec | Stratified MaxMin on 1119 → 24 |
 | **Total (generation pipeline)** | | | **~20 min** | Generate + filter + score + select |
-| **Total (including fine-tuning)** | | | **~2.5 hr** | All stages end-to-end |
+| **Total (including fine-tuning)** | | | **~9 hr** | All stages end-to-end |
 
 ### Model details
 
@@ -177,7 +177,14 @@ All jobs ran on W&M SciClone HPC. GPU stages used NVIDIA A40 (48 GB VRAM).
 | `scripts/select/` | Stratified diversity selection for wet-lab panel |
 | `slurm/` | SLURM job scripts for each pipeline stage |
 | `data/reference/controls/` | Control arm (122 sequences) |
-| `results/` | All pipeline outputs |
+| `results/` | All pipeline outputs (gitignored — regenerate by running the pipeline) |
+| `figures/` | Pre-built SVG figures for this README |
+| `env/` | Pinned conda environment specs |
+
+> **Note:** `results/` is not included in the repository due to its size.
+> To reproduce all outputs, run the SLURM pipeline steps below in order.
+> Pre-built figures in `figures/` are committed so the README renders without
+> running the pipeline.
 
 ## SLURM Pipeline Steps
 
@@ -185,8 +192,7 @@ All jobs ran on W&M SciClone HPC. GPU stages used NVIDIA A40 (48 GB VRAM).
 |------|--------|----------|---------|
 | 01–04 | `slurm/01–04_*.sbatch` | CPU | Data fetch, corpus prep, control scoring |
 | 05 | `05_finetune_hyenadna.sbatch` | GPU ≥40 GB | HyenaDNA LoRA (baseline, superseded) |
-| 06b | `06b_finetune_evo2.sbatch` | GPU ≥40 GB | Evo 2 7B LoRA stage 1 |
-| 06c | `06c_finetune_evo2_stage2.sbatch` | GPU ≥40 GB | Evo 2 7B LoRA stage 2 (cluster G) |
+| 06b | `06b_finetune_evo2.sbatch` | GPU ≥40 GB | Evo 2 7B LoRA (stages 1 + 2) |
 | 07–08 | `07–08_rescore_*.sbatch` | GPU | Re-score controls with fine-tuned models |
 | **09** | `09_generate_candidates.sbatch` | GPU ≥40 GB | Generate 1800 candidates (3 rates × 3 temps) |
 | **10** | `10_filter_candidates.sbatch` | CPU | Tier 1–2 filter cascade |
@@ -197,7 +203,8 @@ All jobs ran on W&M SciClone HPC. GPU stages used NVIDIA A40 (48 GB VRAM).
 ## Setup
 
 ```bash
-git clone https://github.com/celia-schaefers/MycoEvo.git
+git clone <repo-url>
+# e.g. git clone https://github.com/<username>/MycoEvo.git
 cd MycoEvo
 
 # Build conda environments (submit as SLURM job from the repo root)
@@ -243,7 +250,7 @@ your cluster.
 - **Evo 2 7B LoRA fine-tuning:** Both stages complete
   - Stage 1: 606 genomes, val_loss=0.4374
   - Stage 2: Cluster G narrowing, val_loss=0.6213
-- **Control arm scoring:** Generic + fine-tuned Evo 2 LL, delta LL analysis (Cohen's d=0.68)
+- **Control arm scoring:** Generic + fine-tuned Evo 2 LL, delta LL analysis (Cohen's d=0.70)
 - **Structure prediction evaluation:**
   - ESMFold: pLDDT ~0.36 for all (protein too large at 797 aa)
   - ColabFold/AlphaFold2: pLDDT ~72 for all (no variant discrimination)

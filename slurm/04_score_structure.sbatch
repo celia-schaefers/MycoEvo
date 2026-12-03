@@ -66,7 +66,7 @@ source "$(conda info --base)/etc/profile.d/conda.sh"
 
 if [ ! -f "$INPUT_FAA" ]; then
     echo "ERROR: input not found: ${INPUT_FAA}"
-    echo "  Run the filter cascade (slurm/03_filter_cascade.sbatch) first."
+    echo "  Run the filter cascade (slurm/10_filter_candidates.sbatch) first."
     exit 1
 fi
 

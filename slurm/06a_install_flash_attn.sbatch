@@ -13,7 +13,7 @@
 # Build flash-attn with CUDA support in the mycoevo-dl conda env.
 # Needs a GPU node for CUDA compilation.
 #
-#   module load slurm/gulf
+#   module load slurm/<gpu-cluster>     # needs GPU for CUDA compilation
 #   sbatch slurm/06a_install_flash_attn.sbatch
 #
 # After this completes, the evo2 package should import correctly

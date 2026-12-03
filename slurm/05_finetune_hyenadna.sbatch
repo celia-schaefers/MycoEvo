@@ -14,7 +14,7 @@
 #
 # Target: gulf A40 nodes (48 GB VRAM, Ampere sm_86, bf16).
 #
-#   module load slurm/gulf
+#   module load slurm/<gpu-cluster>     # needs >=48 GB VRAM (e.g. gulf A40)
 #   sbatch slurm/05_finetune_hyenadna.sbatch
 #
 # Stage 1: Full mycobacteriophage corpus (606 genomes, ~36M tokens)

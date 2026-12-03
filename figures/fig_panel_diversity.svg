@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320" width="500" height="320" style="font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #ffffff">
+<title>Panel diversity: AA mutations vs delta LL</title>
+<text x="274.0" y="26" text-anchor="middle" font-size="13" font-weight="600" fill="#191919">24-variant panel</text>
+<line x1="64" y1="258.8" x2="484" y2="258.8" stroke="#e7e7e7" stroke-width="1"/>
+<text x="58" y="262.8" text-anchor="end" font-size="9" fill="#666666">0.002</text>
+<line x1="64" y1="210.1" x2="484" y2="210.1" stroke="#e7e7e7" stroke-width="1"/>
+<text x="58" y="214.1" text-anchor="end" font-size="9" fill="#666666">0.004</text>
+<line x1="64" y1="161.4" x2="484" y2="161.4" stroke="#e7e7e7" stroke-width="1"/>
+<text x="58" y="165.4" text-anchor="end" font-size="9" fill="#666666">0.006</text>
+<line x1="64" y1="112.7" x2="484" y2="112.7" stroke="#e7e7e7" stroke-width="1"/>
+<text x="58" y="116.7" text-anchor="end" font-size="9" fill="#666666">0.008</text>
+<line x1="64" y1="64.1" x2="484" y2="64.1" stroke="#e7e7e7" stroke-width="1"/>
+<text x="58" y="68.1" text-anchor="end" font-size="9" fill="#666666">0.010</text>
+<line x1="64.0" y1="42" x2="64.0" y2="266" stroke="#e7e7e7" stroke-width="1"/>
+<text x="64.0" y="282" text-anchor="middle" font-size="9" fill="#666666">0</text>
+<line x1="156.6" y1="42" x2="156.6" y2="266" stroke="#e7e7e7" stroke-width="1"/>
+<text x="156.6" y="282" text-anchor="middle" font-size="9" fill="#666666">20</text>
+<line x1="249.2" y1="42" x2="249.2" y2="266" stroke="#e7e7e7" stroke-width="1"/>
+<text x="249.2" y="282" text-anchor="middle" font-size="9" fill="#666666">40</text>
+<line x1="341.8" y1="42" x2="341.8" y2="266" stroke="#e7e7e7" stroke-width="1"/>
+<text x="341.8" y="282" text-anchor="middle" font-size="9" fill="#666666">60</text>
+<line x1="434.4" y1="42" x2="434.4" y2="266" stroke="#e7e7e7" stroke-width="1"/>
+<text x="434.4" y="282" text-anchor="middle" font-size="9" fill="#666666">80</text>
+<line x1="64" y1="266" x2="484" y2="266" stroke="#c2c2c2" stroke-width="1"/>
+<line x1="64" y1="42" x2="64" y2="266" stroke="#c2c2c2" stroke-width="1"/>
+<circle cx="105.7" cy="128.0" r="5" fill="#6aabf1" stroke="#ffffff" stroke-width="2"/>
+<circle cx="105.7" cy="183.2" r="5" fill="#6aabf1" stroke="#ffffff" stroke-width="2"/>
+<circle cx="105.7" cy="184.0" r="5" fill="#6aabf1" stroke="#ffffff" stroke-width="2"/>
+<circle cx="105.7" cy="165.0" r="5" fill="#6aabf1" stroke="#ffffff" stroke-width="2"/>
+<circle cx="105.7" cy="174.0" r="5" fill="#6aabf1" stroke="#ffffff" stroke-width="2"/>
+<circle cx="105.7" cy="165.1" r="5" fill="#6aabf1" stroke="#ffffff" stroke-width="2"/>
+<circle cx="105.7" cy="191.2" r="5" fill="#6aabf1" stroke="#ffffff" stroke-width="2"/>
+<circle cx="105.7" cy="163.8" r="5" fill="#6aabf1" stroke="#ffffff" stroke-width="2"/>
+<circle cx="114.9" cy="66.3" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="198.3" cy="168.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="198.3" cy="202.2" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="198.3" cy="179.9" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="198.3" cy="236.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="198.3" cy="151.7" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="198.3" cy="200.9" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="198.3" cy="194.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="226.0" cy="101.0" r="5" fill="#0f4a96" stroke="#ffffff" stroke-width="2"/>
+<circle cx="452.9" cy="217.7" r="5" fill="#0f4a96" stroke="#ffffff" stroke-width="2"/>
+<circle cx="378.8" cy="190.6" r="5" fill="#0f4a96" stroke="#ffffff" stroke-width="2"/>
+<circle cx="360.3" cy="240.6" r="5" fill="#0f4a96" stroke="#ffffff" stroke-width="2"/>
+<circle cx="369.6" cy="227.5" r="5" fill="#0f4a96" stroke="#ffffff" stroke-width="2"/>
+<circle cx="374.2" cy="237.2" r="5" fill="#0f4a96" stroke="#ffffff" stroke-width="2"/>
+<circle cx="360.3" cy="241.7" r="5" fill="#0f4a96" stroke="#ffffff" stroke-width="2"/>
+<circle cx="346.4" cy="193.7" r="5" fill="#0f4a96" stroke="#ffffff" stroke-width="2"/>
+<text x="274.0" y="312" text-anchor="middle" font-size="10" fill="#666666">AA mutations vs wild type</text>
+<text x="14" y="154.0" text-anchor="middle" font-size="10" fill="#666666" transform="rotate(-90, 14, 154.0)">Delta LL</text>
+<circle cx="341" cy="51" r="4" fill="#6aabf1" stroke="#ffffff" stroke-width="1.5"/>
+<text x="350" y="55" font-size="9" fill="#666666">&lt;10 AA</text>
+<circle cx="341" cy="67" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/>
+<text x="350" y="71" font-size="9" fill="#666666">10–30 AA</text>
+<circle cx="341" cy="83" r="4" fill="#0f4a96" stroke="#ffffff" stroke-width="1.5"/>
+<text x="350" y="87" font-size="9" fill="#666666">&gt;30 AA</text>
+</svg>

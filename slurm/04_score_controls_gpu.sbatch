@@ -15,12 +15,12 @@
 # Submit to astral (A30 24 GB, sm_80, bf16) — no queue contention as of
 # 2026-11-05. Gulf A40s work too but had 13 pending GPU jobs last check.
 #
-#   module load slurm/astral
+#   module load slurm/<gpu-cluster>     # any GPU cluster (e.g. astral A30)
 #   sbatch slurm/04_score_controls_gpu.sbatch
 #
-# If targeting gulf instead, change --gres to gpu:nvidia_a40:1 and remember
-# to set --time (gulf's DefaultTime is 30 minutes, which will silently
-# truncate this job).
+# If your cluster requires a specific GPU type in --gres (e.g. gpu:a40:1),
+# update the #SBATCH --gres line. Also check --time against your cluster's
+# DefaultTime to avoid silent truncation.
 #
 # Runs:
 #   Tier 3: log-likelihood under HyenaDNA (fits 24 GB easily, no model
