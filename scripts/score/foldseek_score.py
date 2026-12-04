@@ -11,7 +11,7 @@ The structural comparison serves as a proxy for host-range prediction:
 published host-range predictors (PhageHostLearn, HostPhinder, iPHoP) are
 trained mostly on coliphage and will not transfer to mycobacteria.  A
 confident fold whose receptor-binding domain surface diverges from WT is the
-strongest signal we can get computationally (PROJECT.md §4).
+strongest signal we can get computationally.
 
 Reads thresholds from config/project.yaml; CLI flags override.
 

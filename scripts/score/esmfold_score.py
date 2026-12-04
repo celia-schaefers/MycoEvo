@@ -6,7 +6,7 @@ transformers EsmForProteinFolding path, which avoids the openfold build
 dependency), records per-residue and mean pLDDT, saves PDB structures for
 the Foldseek comparison step, and filters on a pLDDT floor.
 
-Hardware notes (see PROJECT.md §3):
+Hardware notes:
   - bora hi07 V100 16 GB: works in fp16 with chunk_size=64
   - gulf A40 48 GB: works in fp16 or bf16, larger chunk_size feasible
   - A 300–700 aa tail spike fits comfortably in 16 GB with chunking.

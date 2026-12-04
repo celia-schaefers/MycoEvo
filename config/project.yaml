@@ -20,8 +20,7 @@ template:
   gp22_strand: "+"                   # rightward
 
 accessions:
-  # TBD — pin exact accessions once fetched, for reproducibility.
-  bps_genome: null
+  bps_genome: NC_010762          # RefSeq; GenBank EU568876
   phagesdb_cluster: G1
 
 corpus:
@@ -69,10 +68,10 @@ filters:
     foldseek_reference: wt_gp22
     max_tmscore_to_wt: null       # want *some* divergence; set from controls
 
-# Control arm — gates the whole pipeline (PROJECT.md §4, Stage 4).
+# Control arm — gates the whole pipeline.
 controls:
   wild_type: true                 # must pass every filter
-  known_functional_mutants: true  # must score well; set TBD in PROJECT.md §8
+  known_functional_mutants: true  # must score well
   random_matched_mutants: true    # must score poorly
   matched_edit_distance: true     # random set matched to functional set
 
@@ -86,7 +85,7 @@ selection:
 
 # Cluster assignment per stage. SciClone clusters each run their own Slurm
 # controller but share /sciclone/data10, so nothing needs copying between them.
-# Full inventory and rationale in PROJECT.md §3.
+# See README for hardware requirements.
 compute:
   shard_size: 500                 # candidates per SLURM array task
 
@@ -109,5 +108,5 @@ compute:
     preferred_node: hi07          # V100 16 GB, the only non-P100 card there
     precision: fp16               # V100 cannot do bf16
 
-  # Fallback if the Evo 2 bf16 path does not come together (PROJECT.md §3).
+  # Fallback if the Evo 2 bf16 path does not come together.
   fallback_models: [hyenadna, nucleotide-transformer-500m, gpn]

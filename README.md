@@ -198,7 +198,7 @@ All jobs ran on W&M SciClone HPC. GPU stages used NVIDIA A40 (48 GB VRAM).
 | **10** | `10_filter_candidates.sbatch` | CPU | Tier 1–2 filter cascade |
 | **11** | `11_score_candidates.sbatch` | GPU ≥40 GB | Dual LL scoring + delta composite |
 | **12** | `12_select_panel.sbatch` | CPU | Stratified diversity selection → 24 variants |
-| 13a–c | `13a–c_*.sbatch` | GPU ≥30 GB | ColabFold/AF2 install, weights, testing |
+| 14 | `14_export_envs.sbatch` | CPU | Export conda environment specs |
 
 ## Setup
 
@@ -234,7 +234,7 @@ sbatch slurm/09_generate_candidates.sbatch
 | Filter cascade (tiers 1–2) | CPU | Any node |
 | Fine-tuning (Evo 2 7B) | GPU | 1× GPU with ≥40 GB VRAM |
 | Log-likelihood scoring | GPU | 1× GPU with ≥40 GB VRAM |
-| AF2 structure prediction | GPU | 1× GPU with ≥30 GB VRAM |
+| ESMFold structure (optional) | GPU | 1× GPU with ≥16 GB VRAM |
 
 On W&M SciClone, GPU stages ran on the **gulf** cluster (NVIDIA A40, 48 GB).
 CPU stages ran on **bora**. Adapt the SLURM partition and module loads to

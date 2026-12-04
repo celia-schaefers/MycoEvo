@@ -7,7 +7,7 @@ from the control arm (WT must score high, random mutants must score low),
 not a priori — so the first run produces scores only, and the percentile
 cutoff is applied after the control arm establishes separation.
 
-Model priority (see PROJECT.md §3):
+Model priority:
   1. Evo 2 7B — the target model; needs gulf A40 + bf16
   2. Evo 2 1B — lighter; same hardware
   3. HyenaDNA — fallback; fits comfortably on V100/P100

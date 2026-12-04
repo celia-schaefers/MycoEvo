@@ -66,6 +66,6 @@ ls -la data/interim/*.derep.tsv data/interim/*.derep.fasta 2>/dev/null || true
 echo
 echo "=== finished: $(date)"
 echo
-echo "NEXT: record the effective corpus size in PROJECT.md section 2, then"
+echo "NEXT: record the effective corpus size in the README, then"
 echo "      build the cluster-wise train/val split -- dropping BPs's entire"
 echo "      ANI component, not just BPs itself."
